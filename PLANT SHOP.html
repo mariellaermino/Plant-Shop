@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Shop</title>
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-green-50 p-6">
+
+  <h1 class="text-4xl font-bold mb-8 text-center text-green-800">🌿 Ella's Plant Shop 🌿</h1>
+
+  <!-- Products -->
+  <h2 class="text-3xl font-semibold mb-4 text-green-700">Our Plants</h2>
+  <div id="products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 mb-10"></div>
+
+  <!-- Cart -->
+  <h2 class="text-3xl font-semibold mb-4 text-green-700">Shopping Cart</h2>
+  <div id="cart" class="mb-4"></div>
+  <h3 id="total" class="text-2xl font-bold">Total: ₱0</h3>
+
+  <script>
+    // 20 plants with placeholder images
+    const plants = [
+      { id: 1, name: "Aloe Vera", price: 10, thumbnail: "https://www.niehs.nih.gov/sites/default/files/health/assets/images/aloe_leaf.jpg" },
+      { id: 2, name: "Fern", price: 15, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSZygJsZd5cYCT3K-wXfea2uw7R05iZKN8X1Q&s" },
+      { id: 3, name: "Cactus", price: 12, thumbnail: "https://hips.hearstapps.com/hmg-prod/images/thimble-cactus-royalty-free-image-1695063544.jpg?crop=1.00xw:0.834xh;0,0.115xh" },
+      { id: 4, name: "Snake Plant", price: 18, thumbnail: "https://m.media-amazon.com/images/I/715ow8JqF8L._AC_UF1000,1000_QL80_.jpg" },
+      { id: 5, name: "Monstera", price: 25, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD5ZzFDeCuM2pdertVSRRtUrh5LlsgeOlE5w&s" },
+      { id: 6, name: "Peace Lily", price: 20, thumbnail: "https://m.media-amazon.com/images/I/518WgiCU3FL.jpg" },
+      { id: 7, name: "Spider Plant", price: 14, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ1ro99lpIEVnuPw_llvXQ13Lg1gQckVp-HFA&s" },
+      { id: 8, name: "Pothos", price: 16, thumbnail: "https://media.houseandgarden.co.uk/photos/64bff5f4d6a55acd0397054e/1:1/w_1342,h_1342,c_limit/Screenshot%202023-07-25%20at%2017.17.10.png" },
+      { id: 9, name: "Fiddle Leaf Fig", price: 30, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf41IBu_qW1DNjmfzZBLhvAdysyNsj6yqLdA&s" },
+      { id: 10, name: "Rubber Plant", price: 22, thumbnail: "https://m.media-amazon.com/images/I/512GDQH0dcL._AC_UF1000,1000_QL80_.jpg" },
+      { id: 11, name: "Jade Plant", price: 12, thumbnail: "https://m.media-amazon.com/images/I/51n0fa4c-iL._AC_UF1000,1000_QL80_.jpg" },
+      { id: 12, name: "Dracaena", price: 18, thumbnail: "https://greensouq.ae/cdn/shop/files/dracaena-fragrans-or-compacta-1663762.jpg?v=1756308857&width=800" },
+      { id: 13, name: "Orchid", price: 28, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSG6zfT0JBbAvX798lVQh_xhaViPvq7K5CtGg&s" },
+      { id: 14, name: "Bonsai", price: 35, thumbnail: "https://centredejardinbrossard.com/wp-content/uploads/2021/10/bonsai.jpg" },
+      { id: 15, name: "Begonia", price: 15, thumbnail: "https://cdn.mos.cms.futurecdn.net/FRC6dN9VYg2XHsuYJaJBhQ.jpg" },
+      { id: 16, name: "Calathea", price: 20, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkn0ZDMkejlAF38AuNcWq6SsJx1MDxlG-Iig&s" },
+      { id: 17, name: "Anthurium", price: 24, thumbnail: "https://upload.wikimedia.org/wikipedia/commons/7/75/Anthurium3.JPG" },
+      { id: 18, name: "Lavender", price: 18, thumbnail: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQae0fAShSzxtlz8ATuq_VgLSk6g8rIbWzM3g&s" },
+      { id: 19, name: "Maranta", price: 16, thumbnail: "https://foliacollective.com/cdn/shop/articles/FoliaCollective-Maranta-marisela-6in-detail-web_1200x1800.jpg?v=1623436339" },
+      { id: 20, name: "Golden Pothos", price: 17, thumbnail: "https://aroidwiki.com/wp-content/uploads/2021/11/golden-pothos-care-image1-1-scaled.jpg" },
+    ];
+
+    const cart = [];
+
+    const productsDiv = document.getElementById("products");
+    const cartDiv = document.getElementById("cart");
+    const totalEl = document.getElementById("total");
+
+    function renderProducts() {
+      productsDiv.innerHTML = "";
+      plants.forEach(plant => {
+        const product = document.createElement("div");
+        product.className = "border rounded-xl p-4 flex flex-col items-center bg-white shadow-lg hover:scale-105 transition transform";
+        product.innerHTML = `
+          <img src="${plant.thumbnail}" alt="${plant.name}" class="mb-2 rounded-lg" />
+          <h3 class="font-bold mb-1 text-lg text-green-800">${plant.name}</h3>
+          <p class="mb-2 font-semibold text-green-700">$${plant.price}</p>
+          <button class="px-4 py-2 rounded bg-green-500 text-white hover:bg-green-600 font-semibold" id="add-${plant.id}">
+            Add to Cart
+          </button>
+        `;
+        productsDiv.appendChild(product);
+
+        document.getElementById(`add-${plant.id}`).addEventListener("click", () => addToCart(plant));
+      });
+    }
+
+    function addToCart(plant) {
+      if (!cart.find(item => item.id === plant.id)) {
+        cart.push({...plant, quantity: 1});
+        renderCart();
+      }
+    }
+
+    function increase(id) {
+      cart.forEach(item => { if(item.id === id) item.quantity++; });
+      renderCart();
+    }
+
+    function decrease(id) {
+      cart.forEach(item => { if(item.id === id && item.quantity > 1) item.quantity--; });
+      renderCart();
+    }
+
+    function removeItem(id) {
+      const index = cart.findIndex(item => item.id === id);
+      if (index > -1) cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartDiv.innerHTML = "";
+      if(cart.length === 0){
+        cartDiv.innerHTML = "<p class='text-gray-700'>Your cart is empty</p>";
+      } else {
+        cart.forEach(item => {
+          const cartItem = document.createElement("div");
+          cartItem.className = "flex items-center justify-between border rounded-xl p-3 bg-white shadow-sm mb-2";
+          cartItem.innerHTML = `
+            <div class="flex items-center gap-4">
+              <img src="${item.thumbnail}" class="w-16 h-16 object-cover rounded-lg" />
+              <div>
+                <h3 class="font-semibold text-green-800">${item.name}</h3>
+                <p class="text-green-700">$${item.price}</p>
+                <p class="text-gray-700">Quantity: ${item.quantity}</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button class="px-2 py-1 bg-blue-500 hover:bg-blue-600 text-white rounded" onclick="increase(${item.id})">+</button>
+              <button class="px-2 py-1 bg-yellow-500 hover:bg-yellow-600 text-white rounded" onclick="decrease(${item.id})">-</button>
+              <button class="px-2 py-1 bg-red-500 hover:bg-red-600 text-white rounded" onclick="removeItem(${item.id})">Remove</button>
+            </div>
+          `;
+          cartDiv.appendChild(cartItem);
+        });
+      }
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      totalEl.textContent = `Total: $${total}`;
+    }
+
+    renderProducts();
+    renderCart();
+  </script>
+</body>
+</html>
